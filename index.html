@@ -73,6 +73,11 @@
             border: 1px solid rgba(80, 130, 255, 0.4);
         }
 
+        .chain-logo {
+            width: 18px;
+            height: 18px;
+        }
+
         .network-badge span {
             font-size: 14px;
             font-weight: 500;
@@ -102,6 +107,12 @@
             justify-content: center;
             box-shadow: 0 0 30px rgba(80,130,255,0.3);
             border: 2px solid rgba(80,130,255,0.5);
+            font-size: 64px;
+            font-weight: 600;
+            background: linear-gradient(135deg, #ffffff, #6a9eff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
         }
 
         h1 {
@@ -130,6 +141,11 @@
             padding: 20px;
             background: rgba(0,0,0,0.3);
             border-radius: 24px;
+        }
+
+        /* Hide the minted count stat entirely */
+        .stat.minted-stat {
+            display: none;
         }
 
         .stat {
@@ -257,41 +273,18 @@
     <div class="header">
         <div class="logo">⎋ NEXUS PROTOCOL</div>
         <div class="network-badge">
-            <span>⛓️ Base Mainnet</span>
+            <svg class="chain-logo" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="#8aaeff" stroke-width="1.5" stroke-linejoin="round"/>
+                <path d="M2 17L12 22L22 17" stroke="#8aaeff" stroke-width="1.5" stroke-linejoin="round"/>
+                <path d="M2 12L12 17L22 12" stroke="#8aaeff" stroke-width="1.5" stroke-linejoin="round"/>
+            </svg>
+            <span>Base Mainnet</span>
         </div>
     </div>
 
     <div class="main-card">
         <div class="nft-symbol">
-            <svg width="80" height="80" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <defs>
-                    <linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                        <stop offset="0%" stop-color="#ffffff" stop-opacity="1" />
-                        <stop offset="100%" stop-color="#6a9eff" stop-opacity="1" />
-                    </linearGradient>
-                    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
-                        <feGaussianBlur in="SourceAlpha" stdDeviation="3"/>
-                        <feMerge>
-                            <feMergeNode in="offsetblur" />
-                            <feMergeNode in="SourceGraphic" />
-                        </feMerge>
-                    </filter>
-                </defs>
-                <polygon points="50,10 85,28 85,72 50,90 15,72 15,28" stroke="url(#logoGrad)" stroke-width="2.5" fill="none" stroke-linejoin="round"/>
-                <circle cx="50" cy="50" r="12" fill="url(#logoGrad)" filter="url(#glow)"/>
-                <line x1="50" y1="38" x2="50" y2="22" stroke="url(#logoGrad)" stroke-width="2" stroke-linecap="round"/>
-                <line x1="62" y1="44" x2="74" y2="34" stroke="url(#logoGrad)" stroke-width="2" stroke-linecap="round"/>
-                <line x1="62" y1="56" x2="74" y2="66" stroke="url(#logoGrad)" stroke-width="2" stroke-linecap="round"/>
-                <line x1="50" y1="62" x2="50" y2="78" stroke="url(#logoGrad)" stroke-width="2" stroke-linecap="round"/>
-                <line x1="38" y1="56" x2="26" y2="66" stroke="url(#logoGrad)" stroke-width="2" stroke-linecap="round"/>
-                <line x1="38" y1="44" x2="26" y2="34" stroke="url(#logoGrad)" stroke-width="2" stroke-linecap="round"/>
-                <circle cx="50" cy="22" r="3" fill="#6a9eff"/>
-                <circle cx="74" cy="34" r="3" fill="#6a9eff"/>
-                <circle cx="74" cy="66" r="3" fill="#6a9eff"/>
-                <circle cx="50" cy="78" r="3" fill="#6a9eff"/>
-                <circle cx="26" cy="66" r="3" fill="#6a9eff"/>
-                <circle cx="26" cy="34" r="3" fill="#6a9eff"/>
-            </svg>
+            NX
         </div>
         
         <h1>Nexus Protocol</h1>
@@ -300,7 +293,8 @@
         </p>
 
         <div class="stats">
-            <div class="stat">
+            <!-- Minted count is hidden -->
+            <div class="stat minted-stat" style="display: none;">
                 <div class="stat-value" id="mintedCount">--</div>
                 <div class="stat-label">Minted</div>
             </div>
@@ -311,12 +305,12 @@
         </div>
 
         <div class="price-box">
-            <div class="price-label">Mint Price (Test Mode)</div>
-            <div class="price">0.00002 <small>ETH</small></div>
+            <div class="price-label">Mint Price</div>
+            <div class="price">0.0003 <small>ETH</small></div>
         </div>
 
         <button id="connectBtn" class="btn btn-secondary">🔌 Connect Wallet</button>
-        <button id="mintBtn" class="btn btn-primary" disabled>⎋ Mint Key</button>
+        <button id="mintBtn" class="btn btn-primary" disabled>Mint Key</button>
 
         <div class="trust-badges">
             <div class="trust-item"><span class="check">✓</span> Live on Base Mainnet</div>
@@ -335,18 +329,11 @@
     // ============================================
     const YOUR_WALLET_ADDRESS = "0x8E97963f7818ecbA2b9e975a1292d6E90Fb1dC92";
     
-    // Test mint price: 0.00002 ETH
-    const MINT_PRICE_ETH = "0.00002";
-    const MINT_PRICE_WEI = "20000000000000"; // 0.00002 ETH in wei
+    const MINT_PRICE_ETH = "0.0003";
+    const MINT_PRICE_WEI = "300000000000000";
 
     let web3;
     let userAccount;
-    let mintCount = 0;
-
-    if (localStorage.getItem("nexusMinted")) {
-        mintCount = parseInt(localStorage.getItem("nexusMinted"));
-    }
-    document.getElementById("mintedCount").innerText = mintCount.toLocaleString();
 
     async function connectWallet() {
         if (!window.ethereum) {
@@ -389,7 +376,7 @@
             
             document.getElementById("connectBtn").innerHTML = `✅ ${userAccount.slice(0,6)}...${userAccount.slice(-4)}`;
             document.getElementById("mintBtn").disabled = false;
-            document.getElementById("status").innerHTML = "Connected to Base Mainnet. Ready to mint (test fee: 0.00002 ETH).";
+            document.getElementById("status").innerHTML = "Connected to Base Mainnet. Ready to mint (0.0003 ETH).";
             document.getElementById("status").style.background = "rgba(34,197,94,0.15)";
             document.getElementById("status").style.color = "#4ade80";
         } catch (error) {
@@ -416,11 +403,7 @@
                 gas: 21000
             });
 
-            mintCount++;
-            localStorage.setItem("nexusMinted", mintCount);
-            document.getElementById("mintedCount").innerText = mintCount.toLocaleString();
-
-            document.getElementById("status").innerHTML = `✅ Mint successful (test)! TX: ${tx.transactionHash.slice(0,10)}...${tx.transactionHash.slice(-8)}`;
+            document.getElementById("status").innerHTML = `✅ Mint successful! TX: ${tx.transactionHash.slice(0,10)}...${tx.transactionHash.slice(-8)}`;
             document.getElementById("status").style.background = "rgba(34,197,94,0.15)";
             document.getElementById("status").style.color = "#4ade80";
             
